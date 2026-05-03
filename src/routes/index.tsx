@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Sprout, QrCode, Languages, LineChart, ShieldCheck, Truck, Store, Users, ArrowRight, Leaf, BarChart3, MessagesSquare, Github, Twitter, Linkedin } from "lucide-react";
 import { InteractiveDemo } from "@/components/demo/InteractiveDemo";
 import heroFarm from "@/assets/hero-farm.jpg";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -60,30 +60,31 @@ function Hero() {
     <section id="top" className="relative overflow-hidden">
       <div className="absolute inset-0 -z-10">
         <img src={heroFarm} alt="Lush green terraced farm at sunrise" width={1536} height={1024} className="h-full w-full object-cover opacity-25" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/80 to-background" />
+        <div className="absolute inset-0 bg-linear-to-b from-background/40 via-background/80 to-background" />
       </div>
       <div className="mx-auto max-w-7xl px-5 pt-16 pb-20 lg:pt-24 lg:pb-28">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div className="animate-fade-up">
-            <h1 className="mt-5 text-balance font-display text-5xl font-extrabold leading-[1.05] tracking-tight md:text-6xl lg:text-7xl">
+            <h1 className="text-balance font-display text-5xl font-extrabold leading-[1.05] tracking-tight md:text-6xl lg:text-7xl">
               Prosperity for <span className="text-primary">farming.</span>
             </h1>
             <p className="mt-5 max-w-xl text-balance text-lg text-muted-foreground">
               An end-to-end supply chain & decision intelligence system for village markets — track produce from farmer to vendor, settle faster, and unlock multilingual market insights.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <a href="#demo" className="inline-flex items-center gap-2 rounded-full bg-secondary px-6 py-3.5 font-semibold text-secondary-foreground shadow-cta transition hover:translate-y-[-1px]">
+              <a href="#demo" className="inline-flex items-center gap-2 rounded-full bg-secondary px-6 py-3.5 font-semibold text-secondary-foreground shadow-cta transition hover:-translate-y-px">
                 Start demo <ArrowRight className="h-4 w-4" />
               </a>
               <a href="#features" className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3.5 font-semibold hover:border-primary">
                 View features
               </a>
             </div>
-            <div className="mt-8 flex flex-wrap gap-6 text-sm text-muted-foreground">
-              <Stat label="Languages" value="6+" />
-              <Stat label="Pilot markets" value="12" />
-              <Stat label="Settlement" value="< 2 min" />
-            </div>
+            <p className="mt-6 inline-flex items-center gap-2 text-base font-semibold text-foreground">
+              <span>🌾</span>
+              <span>From Tamil Nadu</span>
+              <span className="opacity-40">→</span>
+              <span>India</span>
+            </p>
           </div>
           <div className="relative">
             <div className="absolute -inset-10 rounded-[3rem] bg-gradient-hero opacity-20 blur-3xl" />
@@ -109,7 +110,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 function FloatingPreview() {
   return (
     <div className="mx-auto w-[300px] rounded-[2.5rem] bg-foreground/90 p-3 shadow-glow">
-      <div className="rounded-[2rem] bg-background p-5">
+      <div className="rounded-4xl bg-background p-5">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs text-muted-foreground">வரவேற்கிறோம்,</p>
@@ -141,7 +142,7 @@ function FloatingPreview() {
 
 function DemoSection() {
   return (
-    <section id="demo" className="border-y bg-gradient-to-b from-background to-muted/40 py-20">
+    <section id="demo" className="border-y bg-linear-to-b from-background to-muted/40 py-20">
       <div className="mx-auto max-w-7xl px-5">
         <div className="mb-10 text-center">
           <span className="text-sm font-semibold text-primary">Interactive demo</span>
@@ -185,26 +186,77 @@ function Features() {
 }
 
 function HowItWorks() {
+  const [activeStep, setActiveStep] = useState(0);
+  
   const steps = [
     { icon: Sprout, title: "Farmer creates batch", desc: "Tag produce, weight and price. A QR is generated on the spot." },
     { icon: Store, title: "Vendor scans QR", desc: "Buyer scans, verifies origin, and confirms purchase instantly." },
     { icon: ShieldCheck, title: "Transaction recorded", desc: "Hashed onto a blockchain ledger — transparent and tamper-proof." },
     { icon: BarChart3, title: "Farmer gets insights", desc: "Pricing trends, demand signals, and crop recommendations." },
   ];
+
+  // Auto-advance
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % steps.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [steps.length]);
+
   return (
-    <section id="how" className="border-y bg-muted/30 py-20">
-      <div className="mx-auto max-w-7xl px-5">
-        <h2 className="font-display text-4xl font-extrabold md:text-5xl">How it works</h2>
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {steps.map((s, i) => (
-            <div key={s.title} className="relative rounded-3xl border bg-card p-6 shadow-soft">
-              <div className="absolute -top-4 left-6 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">Step {i + 1}</div>
-              <s.icon className="h-8 w-8 text-primary" />
-              <h3 className="mt-4 text-lg font-bold">{s.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{s.desc}</p>
-            </div>
-          ))}
+    <section id="how" className="border-y bg-linear-to-b from-muted/30 to-background py-24 overflow-hidden">
+      <div className="mx-auto max-w-7xl px-5 flex flex-col lg:flex-row gap-16 items-center">
+        
+        {/* Left Side: Title & Info */}
+        <div className="lg:w-1/3 text-center lg:text-left">
+          <h2 className="font-display text-4xl font-extrabold md:text-6xl tracking-tight">How it <span className="text-primary">works</span></h2>
+          <p className="mt-6 text-lg text-muted-foreground">
+            A seamless, transparent flow from farm to market. Our dynamic tracking ensures trust at every step of the supply chain.
+          </p>
+          <div className="mt-8 flex gap-3 justify-center lg:justify-start">
+            {steps.map((_, i) => (
+              <button 
+                key={i} 
+                onClick={() => setActiveStep(i)}
+                className={`h-2 rounded-full transition-all duration-300 ${activeStep === i ? 'w-8 bg-primary' : 'w-2 bg-primary/20 hover:bg-primary/40'}`}
+                aria-label={`Go to step ${i + 1}`}
+              />
+            ))}
+          </div>
         </div>
+
+        {/* Right Side: Dynamic Cards Stack */}
+        <div className="lg:w-2/3 relative w-full max-w-xl mx-auto">
+          {/* Subtle Track line behind */}
+          <div className="absolute left-8 top-10 bottom-10 w-px bg-border/50 -z-10 hidden md:block" />
+
+          <div className="space-y-6">
+            {steps.map((s, i) => {
+              const active = activeStep === i;
+              const past = i < activeStep;
+              return (
+                <div 
+                  key={s.title}
+                  onClick={() => setActiveStep(i)}
+                  className={`relative cursor-pointer transition-all duration-500 ease-out ${active ? "opacity-100 scale-100 translate-x-0" : past ? "opacity-60 scale-[0.98] translate-x-2" : "opacity-40 scale-[0.95] translate-x-4 hover:opacity-70"}`}
+                >
+                  <div className={`relative rounded-3xl border bg-card p-6 md:p-8 shadow-soft transition-colors ${active ? "border-primary shadow-glow" : "border-border hover:border-primary/30"}`}>
+                    
+                    {/* Floating Pill */}
+                    <div className={`absolute -top-3.5 left-6 px-4 py-1 rounded-full text-xs font-bold shadow-sm transition-colors ${active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+                      Step {i + 1}
+                    </div>
+
+                    <s.icon className={`h-8 w-8 mb-4 transition-colors ${active ? "text-primary" : "text-muted-foreground"}`} />
+                    <h3 className={`text-xl font-bold transition-colors ${active ? "text-foreground" : "text-muted-foreground"}`}>{s.title}</h3>
+                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
       </div>
     </section>
   );
@@ -257,7 +309,7 @@ function Multilingual() {
     { lang: "Hindi", text: "इस हफ्ते टमाटर के दाम बढ़ेंगे" },
   ];
   return (
-    <section className="border-y bg-gradient-to-br from-primary/10 via-background to-secondary/10 py-20">
+    <section className="border-y bg-linear-to-br from-primary/10 via-background to-secondary/10 py-20">
       <div className="mx-auto max-w-7xl px-5">
         <div className="text-center">
           <Languages className="mx-auto h-10 w-10 text-primary" />
@@ -301,7 +353,7 @@ function CTA() {
               placeholder="you@village.in"
               className="flex-1 rounded-full bg-background/95 px-5 py-3.5 text-foreground outline-none ring-2 ring-transparent focus:ring-secondary"
             />
-            <button className="rounded-full bg-secondary px-6 py-3.5 font-semibold text-secondary-foreground shadow-cta hover:translate-y-[-1px] transition">
+            <button className="rounded-full bg-secondary px-6 py-3.5 font-semibold text-secondary-foreground shadow-cta hover:-translate-y-px transition">
               {sent ? "You’re in ✓" : "Join waitlist"}
             </button>
           </form>
